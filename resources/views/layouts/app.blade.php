@@ -160,9 +160,12 @@
                         ['url' => '/admin/barang',    'icon' => 'inventory_2',            'label' => 'Barang'],
                         ['url' => '/admin/vendor',    'icon' => 'storefront',             'label' => 'Vendor'],
                         ['url' => '/admin/user',      'icon' => 'group',                  'label' => 'User'],
-                        ['url' => '/admin/role',      'icon' => 'admin_panel_settings',   'label' => 'Role'],
-                        ['url' => '/admin/margin',    'icon' => 'percent',                'label' => 'Margin Penjualan'],
-                        ['url' => '/kasir/penjualan', 'icon' => 'point_of_sale',         'label' => 'Kasir Penjualan'],
+                        ['url' => '/admin/role',        'icon' => 'admin_panel_settings',   'label' => 'Role'],
+                        ['url' => '/admin/margin',      'icon' => 'percent',                'label' => 'Margin Penjualan'],
+                        ['url' => '/manager/pengadaan', 'icon' => 'inventory',              'label' => 'Pengadaan'],
+                        ['url' => '/gudang/penerimaan', 'icon' => 'assignment_turned_in',   'label' => 'Penerimaan'],
+                        ['url' => '/gudang/kartu-stok', 'icon' => 'receipt_long',          'label' => 'Kartu Stok'],
+                        ['url' => '/kasir/penjualan',   'icon' => 'point_of_sale',           'label' => 'Kasir Penjualan'],
                     ];
                 } elseif ($role === 'Manager') {
                     $menus = [

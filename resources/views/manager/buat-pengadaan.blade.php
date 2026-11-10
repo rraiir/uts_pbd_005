@@ -79,7 +79,7 @@
                                 <input type="number" name="jumlah" id="input-jumlah" value="10" min="1" required class="w-full h-10 text-center rounded-[8px] border border-[#E8E1EC] outline-none" oninput="updateHitungan()">
                             </td>
                             <td class="px-4 py-2">
-                                <input type="number" name="harga_satuan" id="input-harga" value="0" min="0" required class="w-full h-10 px-2 rounded-[8px] border border-[#E8E1EC] outline-none" oninput="updateHitungan()">
+                                <input type="number" name="harga_satuan" id="input-harga" value="0" min="0" required readonly class="w-full h-10 px-2 rounded-[8px] border border-[#E8E1EC] bg-[#FAF7FE] text-[#4A4553] cursor-not-allowed outline-none" title="Harga satuan otomatis mengacu pada harga barang (readonly)">
                             </td>
                             <td class="px-4 py-2 font-semibold text-on-surface" id="tampil-subtotal">
                                 Rp 0
@@ -128,10 +128,10 @@
         const inputHarga = document.getElementById('input-harga');
         const inputJumlah = document.getElementById('input-jumlah');
 
-        // Jika harga masih 0 atau user baru ganti barang, set harga default modalnya
-        if (opt && opt.dataset.harga && (inputHarga.value == 0 || inputHarga.dataset.barangId != opt.value)) {
+        if (opt && opt.dataset.harga) {
             inputHarga.value = opt.dataset.harga;
-            inputHarga.dataset.barangId = opt.value;
+        } else {
+            inputHarga.value = 0;
         }
 
         const harga = parseFloat(inputHarga.value) || 0;

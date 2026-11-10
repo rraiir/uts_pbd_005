@@ -64,14 +64,24 @@ class ManagerController extends Controller
             'vendor_idvendor' => 'required',
             'idbarang'        => 'required',
             'jumlah'          => 'required|numeric|min:1',
-            'harga_satuan'    => 'required|numeric|min:0',
         ]);
 
-        $subtotal = (int) $request->input('jumlah') * (int) $request->input('harga_satuan');
-        $ppn   = (int) round($subtotal * 0.11);
-        $total = $subtotal + $ppn;
+        $idbarang = (int) $request->input('idbarang');
+        $jumlah   = (int) $request->input('jumlah');
 
-        // simpan header pengadaan
+        // Sesuai aturan: harga satuan mengacu otomatis pada harga barang di master barang
+        $barang = DB::select('SELECT harga FROM barang WHERE idbarang = ?', [$idbarang])[0] ?? null;
+        $hargaSatuan = $barang ? (int) $barang->harga : (int) $request->input('harga_satuan', 0);
+
+        // Menghitung subtotal dan total menggunakan function database
+        $calcSubtotal = DB::select('SELECT fn_hitung_subtotal(?, ?) AS subtotal', [$jumlah, $hargaSatuan]);
+        $subtotal = (int) ($calcSubtotal[0]->subtotal ?? ($jumlah * $hargaSatuan));
+
+        $calcTotal = DB::select('SELECT fn_hitung_total_transaksi(?, 11) AS total', [$subtotal]);
+        $total = (int) ($calcTotal[0]->total ?? ($subtotal + round($subtotal * 0.11)));
+        $ppn   = $total - $subtotal;
+
+        // simpan header pengadaan (status P = Diproses)
         DB::insert(
             'INSERT INTO pengadaan (user_iduser, status, vendor_idvendor, subtotal_nilai, ppn, total_nilai, timestamp) 
              VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)',
@@ -84,7 +94,7 @@ class ManagerController extends Controller
         DB::insert(
             'INSERT INTO detail_pengadaan (idpengadaan, idbarang, harga_satuan, jumlah, sub_total) 
              VALUES (?, ?, ?, ?, ?)',
-            [$idPengadaan, $request->input('idbarang'), $request->input('harga_satuan'), $request->input('jumlah'), $subtotal]
+            [$idPengadaan, $idbarang, $hargaSatuan, $jumlah, $subtotal]
         );
 
         return redirect()->route('manager.pengadaan')->with('sukses', 'Pesanan pengadaan #' . $idPengadaan . ' ke vendor berhasil dibuat!');

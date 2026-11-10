@@ -17,6 +17,12 @@ class CekRole
 
         // Cek apakah role user ada di daftar role yang diizinkan
         $userRole = $request->session()->get('role');
+
+        // Super Admin (Admin) memiliki hak akses penuh ke seluruh modul sistem
+        if ($userRole === 'Admin') {
+            return $next($request);
+        }
+
         if (count($roles) > 0 && !in_array($userRole, $roles)) {
             abort(403, 'Akses ditolak.');
         }
